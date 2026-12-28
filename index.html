@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مكتب خدمات الصيادلة — تراخيص وتسجيل المديرين</title>
+    <meta name="description" content="مكتب خدمات الصيادلة: تسجيل مدير صيدلية، ترخيص وفتح صيدلية، بيع وشرا صيدليات، والتسجيل على منصة هيئة الدواء. الطلب بيتم على واتساب المكتب." />
+    <meta name="theme-color" content="#0F2A47" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="مكتب خدمات الصيادلة — تراخيص وتسجيل المديرين" />
+    <meta property="og:description" content="تسجيل مدير صيدلية، ترخيص وفتح صيدلية، بيع وشرا صيدليات، والتسجيل على منصة هيئة الدواء." />
+    <meta property="og:image" content="./preview.png" />
+    <link rel="stylesheet" crossorigin href="./assets/index-BGn5EBaP.css" />
+    <script>
+      (function () {
+        var EP = 'https://script.google.com/macros/s/AKfycbw4MyU0P0KZ0mtWtAmSRKfUby7vNTBqnnne_qV8vdFacbIo654EDH2OkvFpkHLXXQHgIw/exec';
+        window.__officeEndpoint = EP;
+
+        function jsonp(url, ms) {
+          return new Promise(function (resolve, reject) {
+            var cb = '__of' + Math.random().toString(36).slice(2);
+            var s = document.createElement('script');
+            var done = false;
+            function clean() {
+              if (done) return;
+              done = true;
+              try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+              if (s.parentNode) s.parentNode.removeChild(s);
+            }
+            var timer = setTimeout(function () { clean(); reject(new Error('timeout')); }, ms || 12000);
+            window[cb] = function (data) { clearTimeout(timer); clean(); resolve(data); };
+            s.onerror = function () { clearTimeout(timer); clean(); reject(new Error('network')); };
+            s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + cb;
+            document.head.appendChild(s);
+          });
+        }
+        window.__officeJsonp = jsonp;
+
+        window.__officeSave = function (payload) {
+          var q = [];
+          for (var k in payload) {
+            if (Object.prototype.hasOwnProperty.call(payload, k)) {
+              q.push(encodeURIComponent(k) + '=' + encodeURIComponent(payload[k] == null ? '' : payload[k]));
+            }
+          }
+          q.push('action=save');
+          q.push('t=' + Date.now());
+          return jsonp(EP + '?' + q.join('&'), 15000);
+        };
+
+
+        // The register endpoint returns the list already sorted (gov alphabetical,
+        // need before have, kind order, newest first, closed rows out). For the public
+        // page we also hide rows with no governorate and label rows with no type as
+        // «غير مذكور», then recompute the counters so they match what is shown.
+        function cleanOfficeData(d) {
+          if (!d || !d.govs) { return d; }
+          var out = { updated: d.updated, totals: { need: 0, have: 0, govs: 0 }, govs: [] };
+          for (var i = 0; i < d.govs.length; i++) {
+            var g = d.govs[i];
+            if (String(g.gov || '').indexOf('من غير محافظة') === 0) { continue; }
+            var o = { gov: g.gov, need: [], have: [], svc: [] };
+            var sides = ['need', 'have', 'svc'];
+            for (var k = 0; k < sides.length; k++) {
+              var arr = g[sides[k]] || [];
+              for (var j = 0; j < arr.length; j++) {
+                var it = arr[j];
+                var kind = String(it.kind || '').trim();
+                if (!kind || kind === 'غير مذكور') { it.kind = 'غير مذكور'; }
+                o[sides[k]].push(it);
+              }
+            }
+            if (!o.need.length && !o.have.length && !o.svc.length) { continue; }
+            out.totals.need += o.need.length;
+            out.totals.have += o.have.length;
+            out.govs.push(o);
+          }
+          out.totals.govs = out.govs.length;
+          return out;
+        }
+
+        var started = false;
+        function startApp() {
+          if (started) return;
+          started = true;
+          var s = document.createElement('script');
+          s.type = 'module';
+          s.src = './assets/index-DpMluSXX.js';
+          document.body.appendChild(s);
+        }
+        setTimeout(startApp, 3000);
+        jsonp(EP + '?t=' + Date.now(), 3000).then(function (data) {
+          if (data && data.govs && data.govs.length) { window.__OFFICE_DATA__ = cleanOfficeData(data); }
+          startApp();
+        }).catch(function () { startApp(); });
+
+        function banner() {
+          var flag = null;
+          try { flag = sessionStorage.getItem('officeSaved'); } catch (e) { flag = null; }
+          if (!flag) return;
+          try { sessionStorage.removeItem('officeSaved'); } catch (e) {}
+          var b = document.createElement('div');
+          b.className = 'office-banner';
+          b.textContent = 'تم حفظ طلبك في سجل المكتب ✅ — دور على طلبك تحت في «المطلوب والمتاح».';
+          document.body.insertBefore(b, document.body.firstChild);
+          setTimeout(function () { b.style.opacity = '0'; setTimeout(function () { b.remove(); }, 700); }, 7000);
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', banner);
+        } else { banner(); }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
